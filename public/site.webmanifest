@@ -1,0 +1,10 @@
+{
+  "name": "Saturn Explorer",
+  "short_name": "Saturn Explorer",
+  "description": "土星与六大卫星互动探索网站",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#030512",
+  "theme_color": "#030512",
+  "lang": "zh-CN"
+}

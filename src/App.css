@@ -1,0 +1,825 @@
+:root {
+  color: #edf7ff;
+  background: #030512;
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-synthesis: none;
+  text-rendering: geometricPrecision;
+  -webkit-font-smoothing: antialiased;
+  --hud-cyan: #7cf7ff;
+  --hud-violet: #9d7cff;
+  --panel-bg: rgba(7, 14, 34, 0.78);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+}
+
+button {
+  font: inherit;
+}
+
+.app-shell {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  color: #eef9ff;
+  background:
+    radial-gradient(circle at 50% 52%, rgba(52, 36, 105, 0.38), transparent 34%),
+    radial-gradient(circle at 18% 16%, rgba(40, 136, 186, 0.24), transparent 28%),
+    linear-gradient(145deg, #030512 0%, #06071a 46%, #0b0622 100%);
+}
+
+.space-stage {
+  position: relative;
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  overflow: hidden;
+  padding: 32px;
+  isolation: isolate;
+}
+
+.mission-header {
+  position: absolute;
+  top: 28px;
+  left: 32px;
+  z-index: 10;
+  max-width: min(440px, calc(100vw - 64px));
+}
+
+.eyebrow,
+.panel-kicker,
+.data-label {
+  margin: 0;
+  color: var(--hud-cyan);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.mission-header h1 {
+  margin: 8px 0 0;
+  color: #ffffff;
+  font-size: clamp(2.2rem, 5vw, 5.8rem);
+  line-height: 0.92;
+  letter-spacing: 0;
+  text-shadow:
+    0 0 14px rgba(124, 247, 255, 0.45),
+    0 0 44px rgba(157, 124, 255, 0.35);
+}
+
+.stars,
+.nebula {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.stars {
+  opacity: 0.8;
+  background-repeat: repeat;
+  animation: drift-stars 110s linear infinite;
+}
+
+.stars-far {
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.9) 0 1px, transparent 1.4px),
+    radial-gradient(circle, rgba(124, 247, 255, 0.7) 0 1px, transparent 1.5px);
+  background-position:
+    0 0,
+    60px 80px;
+  background-size:
+    180px 180px,
+    260px 260px;
+}
+
+.stars-near {
+  opacity: 0.5;
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.98) 0 1.2px, transparent 1.8px),
+    radial-gradient(circle, rgba(183, 140, 255, 0.7) 0 1px, transparent 1.6px);
+  background-position:
+    34px 10px,
+    120px 34px;
+  background-size:
+    310px 310px,
+    390px 390px;
+  animation-duration: 76s;
+  animation-direction: reverse;
+}
+
+.nebula-one {
+  background:
+    radial-gradient(circle at 30% 34%, rgba(116, 52, 228, 0.24), transparent 24%),
+    radial-gradient(circle at 72% 62%, rgba(27, 179, 205, 0.18), transparent 26%);
+  filter: blur(12px);
+}
+
+.nebula-two {
+  background:
+    radial-gradient(circle at 52% 50%, rgba(255, 89, 178, 0.08), transparent 28%),
+    radial-gradient(circle at 80% 12%, rgba(96, 147, 255, 0.12), transparent 22%);
+  mix-blend-mode: screen;
+}
+
+.orbit-field {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}
+
+.orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--orbit-w);
+  height: var(--orbit-h);
+  border-radius: 999px;
+  pointer-events: none;
+  transform-origin: center;
+  transform: translate(-50%, -50%);
+}
+
+.orbit::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  border: 1px solid rgba(124, 247, 255, 0.13);
+  border-top-color: rgba(157, 124, 255, 0.32);
+  border-radius: inherit;
+  box-shadow: inset 0 0 18px rgba(124, 247, 255, 0.06);
+}
+
+.orbit-spinner {
+  position: absolute;
+  inset: 0;
+  transform-origin: center;
+  transform: rotate(var(--start-angle));
+  animation: orbit-spin var(--duration) linear infinite;
+  animation-delay: var(--delay);
+}
+
+.moon-button {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  width: var(--moon-size);
+  height: var(--moon-size);
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  transform: translate(-50%, -50%);
+}
+
+.moon-button:focus-visible {
+  outline: 2px solid var(--hud-cyan);
+  outline-offset: 10px;
+}
+
+.moon-dot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.95), transparent 0 22%),
+    radial-gradient(circle at 60% 68%, var(--moon-color), #151a32 76%);
+  box-shadow:
+    0 0 12px rgba(255, 255, 255, 0.32),
+    0 0 28px color-mix(in srgb, var(--moon-glow), transparent 18%);
+  transition:
+    box-shadow 180ms ease,
+    filter 180ms ease,
+    transform 180ms ease;
+}
+
+.moon-button:hover .moon-dot,
+.moon-button.is-active .moon-dot {
+  filter: saturate(1.35) brightness(1.2);
+  transform: scale(1.22);
+  box-shadow:
+    0 0 10px #ffffff,
+    0 0 28px var(--moon-glow),
+    0 0 58px color-mix(in srgb, var(--moon-glow), transparent 22%);
+}
+
+.moon-label {
+  position: absolute;
+  top: -28px;
+  left: 50%;
+  padding: 3px 7px;
+  color: #dffaff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 12px rgba(124, 247, 255, 0.85);
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translateX(-50%) rotate(var(--label-start-angle));
+  animation: label-counter-spin var(--duration) linear infinite;
+  animation-delay: var(--delay);
+}
+
+.saturn-system {
+  position: relative;
+  z-index: 5;
+  display: grid;
+  width: min(42vw, 390px);
+  min-width: 260px;
+  aspect-ratio: 1;
+  place-items: center;
+  pointer-events: none;
+}
+
+.saturn-glow {
+  position: absolute;
+  width: 86%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(255, 200, 118, 0.28), transparent 57%),
+    radial-gradient(circle, rgba(124, 247, 255, 0.18), transparent 72%);
+  filter: blur(16px);
+  animation: pulse-glow 4.8s ease-in-out infinite;
+}
+
+.saturn {
+  position: absolute;
+  z-index: 2;
+  width: 48%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  background:
+    linear-gradient(
+      0deg,
+      rgba(125, 65, 42, 0.35) 0 11%,
+      transparent 11% 18%,
+      rgba(255, 238, 173, 0.24) 18% 28%,
+      transparent 28% 39%,
+      rgba(111, 74, 48, 0.24) 39% 47%,
+      transparent 47% 61%,
+      rgba(255, 230, 155, 0.22) 61% 72%,
+      transparent 72% 100%
+    ),
+    radial-gradient(circle at 34% 30%, #fff1bd 0 10%, #e9b56c 26%, #b76445 60%, #5f3c5a 100%);
+  box-shadow:
+    inset -28px -22px 34px rgba(31, 20, 48, 0.48),
+    inset 22px 18px 32px rgba(255, 238, 184, 0.28),
+    0 0 44px rgba(255, 176, 85, 0.45),
+    0 0 92px rgba(124, 247, 255, 0.25);
+}
+
+.saturn::before {
+  position: absolute;
+  inset: -14% 0;
+  content: "";
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0 14px,
+    rgba(255, 255, 255, 0.14) 15px 18px,
+    transparent 19px 32px
+  );
+  opacity: 0.45;
+  transform: rotate(-8deg);
+}
+
+.saturn-ring {
+  position: absolute;
+  z-index: 1;
+  width: 84%;
+  height: 26%;
+  border: clamp(9px, 1.4vw, 16px) solid rgba(229, 207, 171, 0.72);
+  border-right-color: rgba(124, 247, 255, 0.38);
+  border-left-color: rgba(157, 124, 255, 0.44);
+  border-radius: 50%;
+  box-shadow:
+    0 0 22px rgba(124, 247, 255, 0.2),
+    inset 0 0 18px rgba(255, 255, 255, 0.24);
+  transform: rotate(-16deg);
+}
+
+.saturn-ring-back {
+  opacity: 0.88;
+}
+
+.saturn-ring-front {
+  z-index: 3;
+  clip-path: polygon(0 48%, 100% 48%, 100% 100%, 0% 100%);
+  filter: brightness(1.12);
+}
+
+.flight-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+}
+
+.flight-path {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+}
+
+.flight-path path {
+  fill: none;
+  stroke: rgba(124, 247, 255, 0.86);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  filter:
+    drop-shadow(0 0 7px rgba(124, 247, 255, 0.9))
+    drop-shadow(0 0 18px rgba(157, 124, 255, 0.54));
+  animation: path-draw 2.2s ease-out forwards;
+}
+
+.launch-flash {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow:
+    0 0 20px #ffffff,
+    0 0 42px rgba(124, 247, 255, 0.95),
+    0 0 76px rgba(157, 124, 255, 0.72);
+  transform: translate(-50%, -50%) scale(0.25);
+  animation: launch-flash 720ms ease-out forwards;
+}
+
+.rocket {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  width: 22px;
+  height: 54px;
+  border-radius: 12px 12px 8px 8px;
+  background:
+    linear-gradient(90deg, transparent 0 24%, rgba(124, 247, 255, 0.26) 25% 31%, transparent 32% 100%),
+    linear-gradient(180deg, #ffffff 0 18%, #9df7ff 19% 46%, #6b5cff 100%);
+  box-shadow:
+    0 0 18px rgba(124, 247, 255, 0.72),
+    0 0 42px rgba(157, 124, 255, 0.48);
+  transform-origin: center;
+  animation: rocket-flight 2.2s cubic-bezier(0.18, 0.74, 0.27, 1) forwards;
+}
+
+.rocket::before {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 0;
+  height: 0;
+  content: "";
+  border-right: 9px solid transparent;
+  border-bottom: 14px solid #f4fbff;
+  border-left: 9px solid transparent;
+  transform: translateX(-50%);
+}
+
+.rocket::after {
+  position: absolute;
+  bottom: -62px;
+  left: 50%;
+  width: 6px;
+  height: 66px;
+  content: "";
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(124, 247, 255, 0.95), rgba(157, 124, 255, 0.42), transparent);
+  filter: blur(1px);
+  transform: translateX(-50%);
+}
+
+.rocket-window {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #071023;
+  box-shadow: inset 0 0 5px #7cf7ff;
+  transform: translateX(-50%);
+}
+
+.rocket-flame {
+  position: absolute;
+  bottom: -20px;
+  left: 50%;
+  width: 14px;
+  height: 28px;
+  border-radius: 50% 50% 48% 48%;
+  background: radial-gradient(circle at 50% 12%, #ffffff, #7cf7ff 36%, #8c5cff 70%, transparent 72%);
+  filter: blur(0.6px);
+  transform: translateX(-50%);
+  animation: flame-flicker 120ms ease-in-out infinite alternate;
+}
+
+.info-panel {
+  position: absolute;
+  right: 30px;
+  bottom: 28px;
+  z-index: 12;
+  width: min(720px, calc(100vw - 48px));
+  border: 1px solid rgba(124, 247, 255, 0.38);
+  border-radius: 8px;
+  background:
+    linear-gradient(135deg, rgba(124, 247, 255, 0.16), transparent 21%),
+    linear-gradient(315deg, rgba(157, 124, 255, 0.18), transparent 28%),
+    var(--panel-bg);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+    0 0 34px rgba(124, 247, 255, 0.18),
+    0 26px 80px rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(18px);
+  animation: hud-enter 360ms ease-out both;
+}
+
+.info-panel::before,
+.info-panel::after {
+  position: absolute;
+  width: 58px;
+  height: 18px;
+  content: "";
+  border-color: var(--hud-cyan);
+  opacity: 0.76;
+}
+
+.info-panel::before {
+  top: -1px;
+  left: -1px;
+  border-top: 2px solid;
+  border-left: 2px solid;
+}
+
+.info-panel::after {
+  right: -1px;
+  bottom: -1px;
+  border-right: 2px solid;
+  border-bottom: 2px solid;
+}
+
+.panel-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  cursor: pointer;
+  color: #e8fdff;
+  border: 1px solid rgba(124, 247, 255, 0.4);
+  border-radius: 50%;
+  background: rgba(4, 8, 20, 0.58);
+  box-shadow: 0 0 16px rgba(124, 247, 255, 0.16);
+}
+
+.panel-close:hover {
+  border-color: #ffffff;
+  box-shadow: 0 0 18px rgba(124, 247, 255, 0.45);
+}
+
+.panel-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(220px, 0.9fr);
+  gap: 24px;
+  padding: 28px;
+}
+
+.panel-copy h2 {
+  margin: 7px 0 12px;
+  color: #ffffff;
+  font-size: clamp(1.9rem, 4vw, 3.1rem);
+  line-height: 1;
+  letter-spacing: 0;
+  text-shadow:
+    0 0 18px rgba(124, 247, 255, 0.42),
+    0 0 34px rgba(157, 124, 255, 0.28);
+}
+
+.panel-intro,
+.data-block p {
+  margin: 0;
+  color: rgba(238, 249, 255, 0.86);
+  font-size: 0.95rem;
+  line-height: 1.72;
+}
+
+.data-block {
+  margin-top: 18px;
+}
+
+.data-label {
+  display: block;
+  margin-bottom: 8px;
+  letter-spacing: 0.11em;
+}
+
+.feature-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.feature-grid span {
+  border: 1px solid rgba(124, 247, 255, 0.32);
+  border-radius: 999px;
+  padding: 6px 10px;
+  color: #effdff;
+  background: rgba(124, 247, 255, 0.08);
+  box-shadow: inset 0 0 12px rgba(124, 247, 255, 0.08);
+  font-size: 0.82rem;
+}
+
+.landmark-image {
+  position: relative;
+  display: block;
+  margin: 0;
+  min-height: 300px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  background: #060b1c;
+  box-shadow:
+    inset 0 0 42px rgba(255, 255, 255, 0.08),
+    0 0 26px rgba(124, 247, 255, 0.12);
+}
+
+.landmark-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 300px;
+  object-fit: cover;
+  filter: saturate(1.08) contrast(1.04);
+}
+
+.landmark-image::before {
+  position: absolute;
+  content: "";
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(3, 5, 18, 0.02) 0 45%, rgba(0, 0, 0, 0.72) 100%),
+    radial-gradient(circle at 24% 18%, rgba(124, 247, 255, 0.24), transparent 24%),
+    linear-gradient(135deg, rgba(124, 247, 255, 0.18), transparent 32%);
+  pointer-events: none;
+}
+
+.landmark-image::after {
+  position: absolute;
+  content: "";
+  inset: 12px;
+  border: 1px solid rgba(124, 247, 255, 0.16);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.landmark-image figcaption {
+  position: absolute;
+  left: 18px;
+  bottom: 18px;
+  z-index: 1;
+  margin: 0;
+  color: #ffffff;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-shadow: 0 0 14px rgba(124, 247, 255, 0.65);
+}
+
+.landmark-scanline {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.08) 0 1px,
+    transparent 1px 7px
+  );
+  mix-blend-mode: screen;
+  opacity: 0.36;
+  pointer-events: none;
+}
+
+@keyframes orbit-spin {
+  from {
+    transform: rotate(var(--start-angle));
+  }
+  to {
+    transform: rotate(var(--end-angle));
+  }
+}
+
+@keyframes label-counter-spin {
+  from {
+    transform: translateX(-50%) rotate(var(--label-start-angle));
+  }
+  to {
+    transform: translateX(-50%) rotate(var(--label-end-angle));
+  }
+}
+
+@keyframes drift-stars {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-180px, 160px, 0);
+  }
+}
+
+@keyframes pulse-glow {
+  0%,
+  100% {
+    opacity: 0.85;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes path-draw {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+  14% {
+    opacity: 1;
+  }
+  78% {
+    stroke-dashoffset: 0.08;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes launch-flash {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.2);
+  }
+  32% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(2.7);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(5.6);
+  }
+}
+
+@keyframes rocket-flight {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--rocket-angle)) scale(0.36);
+  }
+  10% {
+    opacity: 1;
+  }
+  24% {
+    transform: translate(calc(-50% + var(--early-x)), calc(-50% + var(--early-y))) rotate(var(--rocket-angle))
+      scale(0.78);
+  }
+  58% {
+    transform: translate(calc(-50% + var(--mid-x)), calc(-50% + var(--mid-y))) rotate(var(--rocket-angle))
+      scale(1);
+  }
+  86% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--target-x)), calc(-50% + var(--target-y))) rotate(var(--rocket-angle))
+      scale(0.5);
+  }
+}
+
+@keyframes flame-flicker {
+  from {
+    height: 25px;
+    opacity: 0.7;
+  }
+  to {
+    height: 34px;
+    opacity: 1;
+  }
+}
+
+@keyframes hud-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 860px) {
+  .space-stage {
+    min-height: 100svh;
+    padding: 22px;
+  }
+
+  .mission-header {
+    top: 20px;
+    left: 20px;
+    max-width: calc(100vw - 40px);
+  }
+
+  .saturn-system {
+    width: min(64vw, 320px);
+    min-width: 210px;
+  }
+
+  .moon-label {
+    font-size: 0.62rem;
+  }
+
+  .info-panel {
+    right: 18px;
+    bottom: 18px;
+    width: calc(100vw - 36px);
+    max-height: 58vh;
+    overflow: auto;
+  }
+
+  .panel-content {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding: 24px 20px;
+  }
+
+  .landmark-image {
+    min-height: 180px;
+  }
+
+  .landmark-image img {
+    min-height: 180px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+
+  .flight-path path {
+    animation-duration: 2.2s !important;
+    animation-iteration-count: 1 !important;
+  }
+
+  .launch-flash {
+    animation-duration: 720ms !important;
+    animation-iteration-count: 1 !important;
+  }
+
+  .rocket {
+    animation-duration: 2.2s !important;
+    animation-iteration-count: 1 !important;
+  }
+
+  .rocket-flame {
+    animation-duration: 120ms !important;
+    animation-iteration-count: infinite !important;
+  }
+
+  .info-panel {
+    animation-duration: 360ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
